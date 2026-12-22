@@ -1,0 +1,7 @@
+{
+  "name": "Talkatoo",
+  "description": "Push-to-talk dictation — hold hotkey, speak, release, text appears",
+  "uuid": "talkatoo@zubair",
+  "shell-version": ["50"],
+  "version": 1
+}

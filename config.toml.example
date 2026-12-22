@@ -1,0 +1,16 @@
+[keybinding]
+# evdev key name to hold while dictating
+key_name = "KEY_RIGHTCTRL"
+
+[audio]
+# pw-record device (run `pw-cli list-objects | grep node.name` to list)
+device = "default"
+
+[model]
+# faster-whisper model size: tiny, base, small, medium, large-v3
+# English-only variants (tiny.en, base.en, etc.) are slightly faster
+size = "base.en"
+language = "en"
+
+[paste]
+command = "wtype"

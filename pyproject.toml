@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "talkatoo"
+version = "0.1.0"
+description = "Offline toggle-to-talk voice dictation for Linux & Wayland powered by faster-whisper"
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["voice-dictation", "speech-to-text", "whisper", "faster-whisper", "linux", "wayland", "ubuntu", "gnome", "offline", "ydotool", "pipewire"]
+dependencies = [
+    "faster-whisper>=1.0.0",
+    "dasbus>=1.7",
+    "tomli>=1.1.0 ; python_version < \"3.11\"",
+]
+
+[project.urls]
+Homepage = "https://github.com/sylergy-zubair/talkatoo"
+Repository = "https://github.com/sylergy-zubair/talkatoo"
+Issues = "https://github.com/sylergy-zubair/talkatoo/issues"
+
+[project.scripts]
+talkatoo = "talkatoo.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["talkatoo*"]
