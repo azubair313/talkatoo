@@ -1,15 +1,15 @@
 # Talkatoo — Offline Voice Dictation for Linux & Wayland
 
-[![GitHub Repository](https://img.shields.io/badge/GitHub-sylergy--zubair%2Ftalkatoo-181717?logo=github)](https://github.com/sylergy-zubair/talkatoo)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-azubair313%2Ftalkatoo-181717?logo=github)](https://github.com/azubair313/talkatoo)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Linux Wayland](https://img.shields.io/badge/Linux-Wayland%20%2F%20Ubuntu%20GNOME-E95420?logo=ubuntu&logoColor=white)](https://github.com/sylergy-zubair/talkatoo)
+[![Linux Wayland](https://img.shields.io/badge/Linux-Wayland%20%2F%20Ubuntu%20GNOME-E95420?logo=ubuntu&logoColor=white)](https://github.com/azubair313/talkatoo)
 [![Powered by faster-whisper](https://img.shields.io/badge/STT-faster--whisper%20(Offline)-00A67E)](https://github.com/SYSTRAN/faster-whisper)
 
 A fast, local, **100% offline speech-to-text & voice typing tool** built specifically for modern **Linux / Wayland (Ubuntu & GNOME)**.
 
 Hit a keyboard shortcut → speak naturally → hit the shortcut again → your transcribed text is typed directly at your cursor in any app (terminal, CLI coding agents, IDE, browser, Slack, Discord, etc.).
 
-**Repository:** [https://github.com/sylergy-zubair/talkatoo](https://github.com/sylergy-zubair/talkatoo)
+**Repository:** [https://github.com/azubair313/talkatoo](https://github.com/azubair313/talkatoo)
 
 ---
 
@@ -45,13 +45,13 @@ systemctl --user enable --now ydotool
 ### Option 1: Install directly with `pipx` from GitHub
 
 ```bash
-pipx install --system-site-packages git+https://github.com/sylergy-zubair/talkatoo.git
+pipx install --system-site-packages git+https://github.com/azubair313/talkatoo.git
 ```
 
 ### Option 2: Clone and install locally
 
 ```bash
-git clone https://github.com/sylergy-zubair/talkatoo.git
+git clone https://github.com/azubair313/talkatoo.git
 cd talkatoo
 pipx install --system-site-packages .
 ```
@@ -146,4 +146,4 @@ command = "ydotool type -f -"
 ## Contributing & Feedback
 
 Found a bug or want to suggest an improvement? Open an issue or pull request at:
-[https://github.com/sylergy-zubair/talkatoo](https://github.com/sylergy-zubair/talkatoo)
+[https://github.com/azubair313/talkatoo](https://github.com/azubair313/talkatoo)
