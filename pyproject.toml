@@ -25,3 +25,6 @@ talkatoo = "talkatoo.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["talkatoo*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

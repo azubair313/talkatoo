@@ -81,7 +81,7 @@ The repo ships a small GNOME Shell extension that shows what Talkatoo is doing, 
 | Top-bar icon | Meaning |
 | --- | --- |
 | Red microphone | Recording |
-| Spinner-style icon | Transcribing (and typing the result) |
+| Three dots | Transcribing (and typing the result) |
 | *(hidden)* | Idle, or the daemon is not running |
 
 Install it from a clone of the repo:
