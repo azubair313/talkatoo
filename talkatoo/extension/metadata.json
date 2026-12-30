@@ -1,7 +1,7 @@
 {
   "name": "Talkatoo",
-  "description": "Push-to-talk dictation — hold hotkey, speak, release, text appears",
+  "description": "Top-bar indicator for the Talkatoo dictation daemon: shows an icon while recording and while transcribing, hidden when idle",
   "uuid": "talkatoo@zubair",
   "shell-version": ["50"],
-  "version": 1
+  "version": 2
 }

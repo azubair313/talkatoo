@@ -74,6 +74,32 @@ Because Wayland prevents background apps from passively listening to global keys
 
 ---
 
+## Top-bar Indicator (optional GNOME extension)
+
+The repo ships a small GNOME Shell extension that shows what Talkatoo is doing, so you know when it is listening. It only shows an icon; recording is still driven by your shortcut.
+
+| Top-bar icon | Meaning |
+| --- | --- |
+| Red microphone | Recording |
+| Spinner-style icon | Transcribing (and typing the result) |
+| *(hidden)* | Idle, or the daemon is not running |
+
+Install it from a clone of the repo:
+
+```bash
+./install-extension.sh
+```
+
+Then **log out and back in** (GNOME Shell on Wayland cannot be restarted in place, so a new extension is only picked up at login), and enable it:
+
+```bash
+gnome-extensions enable talkatoo@zubair
+```
+
+The extension talks to the daemon over D-Bus (`com.talkatoo.Daemon2`), so start the daemon (`talkatoo`) as usual. The indicator appears and disappears by itself if the daemon starts, stops or restarts. If you press the shortcut while the icon shows "transcribing", the press is ignored; wait for the icon to disappear, then record again.
+
+---
+
 ## Usage
 
 ### 1. Start the background daemon
@@ -128,7 +154,7 @@ command = "ydotool type -f -"
 ## How It Works Under the Hood
 
 1. **Global Shortcut** runs `talkatoo --toggle`.
-2. **D-Bus IPC** (`com.talkatoo.Daemon2`) signals the running `talkatoo` background daemon.
+2. **D-Bus IPC** (`com.talkatoo.Daemon2`) signals the running `talkatoo` background daemon. The daemon publishes its `State` (`idle` / `recording` / `transcribing`) and emits `StateChanged` on every change; the optional extension turns that into the top-bar icon.
 3. **PipeWire (`pw-record`)** captures 16 kHz mono audio into a temporary WAV file.
 4. **`faster-whisper`** transcribes the audio locally on CPU (`int8`) and deletes the temporary audio file.
 5. **`ydotool`** injects the transcribed text directly into the focused window (or `wtype` with automatic GTK clipboard fallback).
@@ -139,7 +165,17 @@ command = "ydotool type -f -"
 
 - **Shortcut doesn't trigger `talkatoo`**: GNOME custom shortcuts sometimes don't include `~/.local/bin` in `PATH`. Use the full path `/home/<your-user>/.local/bin/talkatoo --toggle` in the shortcut command.
 - **Text isn't being typed on Wayland**: Check that `ydotool` is running (`systemctl --user status ydotool`) and that your user has permission to access `/dev/uinput`.
+- **No top-bar icon**: Make sure the daemon is running, you logged out and back in after `./install-extension.sh`, and `gnome-extensions enable talkatoo@zubair` was run. Check `gnome-extensions show talkatoo@zubair` and `journalctl -f -o cat /usr/bin/gnome-shell` for errors.
 - **Wrong microphone selected**: Run `pw-cli list-objects | grep node.name` and set `device` under `[audio]` in `~/.config/talkatoo/config.toml`.
+
+---
+
+## Development
+
+```bash
+pip install pytest dasbus   # dasbus needs PyGObject (python3-gi)
+pytest
+```
 
 ---
 
