@@ -2,8 +2,6 @@
 import argparse
 import signal
 import sys
-import threading
-import traceback
 
 from dasbus.connection import SessionMessageBus
 from dasbus.loop import EventLoop
@@ -22,17 +20,6 @@ STATE_RECORDING = "recording"
 STATE_TRANSCRIBING = "transcribing"
 
 
-def _glib_call_soon(func, *args):
-    """Run func on the GLib main loop, so D-Bus signals leave from one thread."""
-    from gi.repository import GLib
-
-    def run():
-        func(*args)
-        return GLib.SOURCE_REMOVE
-
-    GLib.idle_add(run)
-
-
 @dbus_interface(BUS_NAME)
 class TalkatooDaemon:
     """D-Bus service for talkatoo push-to-talk.
@@ -41,18 +28,16 @@ class TalkatooDaemon:
     change is announced with the `StateChanged` signal; the GNOME extension
     uses it to show the top-bar indicator.
 
-    Transcription and paste run on a worker thread, so the D-Bus methods
-    return at once. While transcribing, StartRecording / ToggleRecording are
-    ignored: a press during that time never starts overlapping work.
+    StopRecording blocks until the text is typed and reports failures to the
+    caller. Calls made meanwhile wait on the bus and run afterwards, so a
+    toggle during transcription starts a new recording once it finishes.
     """
 
-    def __init__(self, config, recorder, transcriber, call_soon=_glib_call_soon):
+    def __init__(self, config, recorder, transcriber):
         self._config = config
         self._recorder = recorder
         self._transcriber = transcriber
-        self._call_soon = call_soon
         self._state = STATE_IDLE
-        self._worker = None
 
     @property
     def State(self) -> Str:
@@ -66,7 +51,7 @@ class TalkatooDaemon:
 
     def _set_state(self, state):
         self._state = state
-        self._call_soon(self.StateChanged, state)
+        self.StateChanged.emit(state)
 
     def StartRecording(self):
         if self._state != STATE_IDLE:
@@ -80,36 +65,23 @@ class TalkatooDaemon:
             return
         try:
             audio_path = self._recorder.stop()
-        except Exception:
+            try:
+                if audio_path.stat().st_size > 44:
+                    self._set_state(STATE_TRANSCRIBING)
+                    self._transcribe_and_paste(audio_path)
+            finally:
+                audio_path.unlink(missing_ok=True)
+        finally:
             self._set_state(STATE_IDLE)
-            raise
-
-        if audio_path.stat().st_size <= 44:
-            audio_path.unlink(missing_ok=True)
-            self._set_state(STATE_IDLE)
-            return
-
-        self._set_state(STATE_TRANSCRIBING)
-        self._worker = threading.Thread(
-            target=self._transcribe_and_paste, args=(audio_path,), daemon=True
-        )
-        self._worker.start()
 
     def _transcribe_and_paste(self, audio_path):
-        try:
-            print("  Transcribing...", end="", flush=True)
-            text = self._transcriber.transcribe(audio_path)
-            if text:
-                paste(text, self._config.paste_command)
-                print(f"  → {text}")
-            else:
-                print()
-        except Exception:
+        print("  Transcribing...", end="", flush=True)
+        text = self._transcriber.transcribe(audio_path)
+        if text:
+            paste(text, self._config.paste_command)
+            print(f"  → {text}")
+        else:
             print()
-            traceback.print_exc()
-        finally:
-            audio_path.unlink(missing_ok=True)
-            self._set_state(STATE_IDLE)
 
     def ToggleRecording(self):
         if self._state == STATE_RECORDING:

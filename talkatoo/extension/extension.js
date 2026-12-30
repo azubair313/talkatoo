@@ -70,7 +70,8 @@ export default class TalkatooExtension extends Extension {
                     if (generation === this._generation)
                         this._setState(state);
                 } catch (e) {
-                    if (!e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                    if (generation === this._generation &&
+                        !e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                         this._setState('idle');
                 }
             });

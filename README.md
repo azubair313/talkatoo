@@ -76,7 +76,7 @@ Because Wayland prevents background apps from passively listening to global keys
 
 ## Top-bar Indicator (optional GNOME extension)
 
-The repo ships a small GNOME Shell extension that shows what Talkatoo is doing, so you know when it is listening. It only shows an icon; recording is still driven by your shortcut.
+The repo ships a small GNOME Shell extension that shows what Talkatoo is doing, so you know when it is listening. It only shows an icon; recording is still driven by your shortcut. It requires **GNOME Shell 50** (check with `gnome-shell --version`).
 
 | Top-bar icon | Meaning |
 | --- | --- |
@@ -96,7 +96,7 @@ Then **log out and back in** (GNOME Shell on Wayland cannot be restarted in plac
 gnome-extensions enable talkatoo@zubair
 ```
 
-The extension talks to the daemon over D-Bus (`com.talkatoo.Daemon2`), so start the daemon (`talkatoo`) as usual. The indicator appears and disappears by itself if the daemon starts, stops or restarts. If you press the shortcut while the icon shows "transcribing", the press is ignored; wait for the icon to disappear, then record again.
+The extension talks to the daemon over D-Bus (`com.talkatoo.Daemon2`), so start the daemon (`talkatoo`) as usual. The indicator appears and disappears by itself if the daemon starts, stops or restarts. If you press the shortcut while the icon shows "transcribing", the press is queued: a new recording starts once the current text has been typed. Wait for the red microphone before you speak.
 
 ---
 
@@ -165,7 +165,7 @@ command = "ydotool type -f -"
 
 - **Shortcut doesn't trigger `talkatoo`**: GNOME custom shortcuts sometimes don't include `~/.local/bin` in `PATH`. Use the full path `/home/<your-user>/.local/bin/talkatoo --toggle` in the shortcut command.
 - **Text isn't being typed on Wayland**: Check that `ydotool` is running (`systemctl --user status ydotool`) and that your user has permission to access `/dev/uinput`.
-- **No top-bar icon**: Make sure the daemon is running, you logged out and back in after `./install-extension.sh`, and `gnome-extensions enable talkatoo@zubair` was run. Check `gnome-extensions show talkatoo@zubair` and `journalctl -f -o cat /usr/bin/gnome-shell` for errors.
+- **No top-bar icon**: The extension only supports GNOME Shell 50; on other versions GNOME marks it incompatible and shows no icon (check `gnome-shell --version`). Also make sure the daemon is running, you logged out and back in after `./install-extension.sh`, and `gnome-extensions enable talkatoo@zubair` was run. Check `gnome-extensions show talkatoo@zubair` and `journalctl -f -o cat /usr/bin/gnome-shell` for errors.
 - **Wrong microphone selected**: Run `pw-cli list-objects | grep node.name` and set `device` under `[audio]` in `~/.config/talkatoo/config.toml`.
 
 ---
@@ -174,7 +174,7 @@ command = "ydotool type -f -"
 
 ```bash
 pip install pytest dasbus   # dasbus needs PyGObject (python3-gi)
-pytest
+pytest                      # the D-Bus test needs dbus-daemon, and is skipped without it
 ```
 
 ---
