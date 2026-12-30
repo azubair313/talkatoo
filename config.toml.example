@@ -1,7 +1,3 @@
-[keybinding]
-# evdev key name to hold while dictating
-key_name = "KEY_RIGHTCTRL"
-
 [audio]
 # pw-record device (run `pw-cli list-objects | grep node.name` to list)
 device = "default"

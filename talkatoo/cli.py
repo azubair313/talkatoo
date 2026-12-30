@@ -22,7 +22,7 @@ STATE_TRANSCRIBING = "transcribing"
 
 @dbus_interface(BUS_NAME)
 class TalkatooDaemon:
-    """D-Bus service for talkatoo push-to-talk.
+    """D-Bus service for toggle-to-talk dictation.
 
     The `State` property is "idle", "recording" or "transcribing". Every
     change is announced with the `StateChanged` signal; the GNOME extension
