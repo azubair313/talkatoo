@@ -13,7 +13,6 @@ MODEL_DIR = Path.home() / ".local" / "share" / "talkatoo"
 
 @dataclass
 class Config:
-    key_name: str = "KEY_RIGHTCTRL"
     audio_device: str = "default"
     language: str = "en"
     paste_command: str = "wtype"
@@ -32,10 +31,6 @@ def _write_default():
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     content = f"""\
 # talkatoo configuration
-
-[keybinding]
-# evdev key name to hold while dictating
-key_name = "KEY_RIGHTCTRL"
 
 [audio]
 # pw-record device (run `pw-cli list-objects | grep node.name` to list)
@@ -57,8 +52,6 @@ command = "ydotool type -f -"
 
 def _merge(data: dict) -> Config:
     cfg = Config()
-    if kb := data.get("keybinding"):
-        cfg.key_name = kb.get("key_name", cfg.key_name)
     if audio := data.get("audio"):
         cfg.audio_device = audio.get("device", cfg.audio_device)
     if model := data.get("model"):
